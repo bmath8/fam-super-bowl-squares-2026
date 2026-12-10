@@ -4,3 +4,4 @@ node_modules
 .firebase
 extracted.js
 extract.ps1
+.vercel
