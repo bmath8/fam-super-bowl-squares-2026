@@ -77,7 +77,7 @@ test('visibility recovery starts an eligible sync and concurrent score requests 
 test('static packaging permits only the index and deployment metadata', () => {
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.equal(config.buildCommand, null);
-  assert.deepEqual(config.git.deploymentEnabled, {'**': false, master: true});
+  assert.equal(config.git.deploymentEnabled, false);
   const patterns = readFileSync(new URL('../.vercelignore', import.meta.url), 'utf8').trim().split(/\r?\n/);
   assert.deepEqual(patterns, ['/*', '!/index.html', '!/vercel.json', '!/.vercelignore']);
 });

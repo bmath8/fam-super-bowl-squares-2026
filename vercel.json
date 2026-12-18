@@ -3,5 +3,5 @@
   "buildCommand": null,
   "outputDirectory": ".",
   "cleanUrls": true,
-  "git": {"deploymentEnabled": {"**": false, "master": true}}
+  "git": {"deploymentEnabled": false}
 }
