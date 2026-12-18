@@ -2545,11 +2545,17 @@
         };
       }, []);
 
+      const scoreRequestPending = useRef(false);
       const fetchScores = async (isAuto) => {
+        if (DEMO_MODE || GAME_OVER || scoreRequestPending.current) return;
+        if (isAuto && (!isHost || document.hidden || dataRef.current.settings?.autoScoreSync === false)) return;
+        scoreRequestPending.current = true;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
         try {
           const currentData = dataRef.current;
           if (!isAuto) toast("Syncing scores...");
-          const res = await fetch("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard");
+          const res = await fetch("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", { signal: controller.signal });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const json = await res.json();
           const game = json.events?.find(function (e) {
@@ -2626,19 +2632,25 @@
         } catch (e) {
           if (!isAuto) toast("Score sync failed.");
           console.error("Score fetch error:", e);
+        } finally {
+          clearTimeout(timeout);
+          scoreRequestPending.current = false;
         }
       };
 
       useEffect(() => {
-        if (!joined || GAME_OVER) return; // Skip auto-sync if game over
+        if (!joined || DEMO_MODE || GAME_OVER) return;
         // Wait 5 seconds before first auto-sync to let Firebase load
-        const initialTimeout = setTimeout(() => fetchScores(true), 5000);
-        const interval = setInterval(() => fetchScores(true), 30000);
+        const initialTimeout = isHost ? setTimeout(() => fetchScores(true), 5000) : null;
+        const interval = isHost ? setInterval(() => fetchScores(true), 30000) : null;
+        const onVisible = () => { if (isHost && !document.hidden) fetchScores(true); };
         const h1 = () => fetchScores(false);
+        document.addEventListener("visibilitychange", onVisible);
         window.addEventListener("manualSyncTrigger", h1);
         return () => {
           clearTimeout(initialTimeout);
           clearInterval(interval);
+          document.removeEventListener("visibilitychange", onVisible);
           window.removeEventListener("manualSyncTrigger", h1);
         };
       }, [joined, isHost]);
