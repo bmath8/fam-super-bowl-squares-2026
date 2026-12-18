@@ -81,3 +81,8 @@ test('static packaging permits only the index and deployment metadata', () => {
   const patterns = readFileSync(new URL('../.vercelignore', import.meta.url), 'utf8').trim().split(/\r?\n/);
   assert.deepEqual(patterns, ['/*', '!/index.html', '!/vercel.json', '!/.vercelignore']);
 });
+
+test('the legacy Netlify mirror skips Git-triggered builds', () => {
+  const config = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
+  assert.match(config, /^\s*ignore\s*=\s*"exit 0"\s*$/m);
+});

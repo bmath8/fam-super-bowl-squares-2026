@@ -1,3 +1,5 @@
 [build]
   publish = "."
   command = ""
+  # This legacy mirror is intentionally parked. Deployments require an explicit override.
+  ignore = "exit 0"
